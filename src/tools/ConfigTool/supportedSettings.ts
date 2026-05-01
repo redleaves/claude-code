@@ -24,6 +24,8 @@ type SettingConfig = {
   validateOnWrite?: (v: unknown) => Promise<{ valid: boolean; error?: string }>
   /** Format value when reading/getting for display */
   formatOnRead?: (v: unknown) => unknown
+  /** If true, setting can only be read, not set via /config */
+  readOnly?: boolean
 }
 
 export const SUPPORTED_SETTINGS: Record<string, SettingConfig> = {
@@ -103,6 +105,13 @@ export const SUPPORTED_SETTINGS: Record<string, SettingConfig> = {
     },
     validateOnWrite: v => validateModel(String(v)),
     formatOnRead: v => (v === null ? 'default' : v),
+  },
+  customProviders: {
+    source: 'settings',
+    type: 'string',
+    description: 'Custom API providers with models (JSON array, edit settings.json directly)',
+    formatOnRead: v => JSON.stringify(v, null, 2),
+    readOnly: true,
   },
   alwaysThinkingEnabled: {
     source: 'settings',

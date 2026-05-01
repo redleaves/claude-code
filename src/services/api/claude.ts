@@ -73,6 +73,7 @@ import { isEnvTruthy } from '../../utils/envUtils.js'
 import { errorMessage } from '../../utils/errors.js'
 import { computeFingerprintFromMessages } from '../../utils/fingerprint.js'
 import { captureAPIRequest, logError } from '../../utils/log.js'
+import { findCustomModel } from '../../utils/model/customProviders.js'
 import {
   createAssistantAPIErrorMessage,
   createUserMessage,
@@ -1776,9 +1777,13 @@ async function* queryModel(
 
   try {
     queryCheckpoint('query_client_creation_start')
+    // Resolve per-model API config from customProviders settings
+    const customModel = findCustomModel(options.model)
     const generator = withRetry(
       () =>
         getAnthropicClient({
+          apiKey: customModel?.apiKey,
+          baseUrl: customModel?.baseUrl,
           maxRetries: 0, // Disabled auto-retry in favor of manual implementation
           model: options.model,
           fetchOverride: options.fetchOverride,

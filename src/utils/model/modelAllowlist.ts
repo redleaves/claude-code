@@ -1,5 +1,6 @@
 import { getSettings_DEPRECATED } from '../settings/settings.js'
 import { isModelAlias, isModelFamilyAlias } from './aliases.js'
+import { isCustomModel } from './customProviders.js'
 import { parseUserSpecifiedModel } from './model.js'
 import { resolveOverriddenModel } from './modelStrings.js'
 
@@ -98,7 +99,13 @@ function familyHasSpecificEntries(
  * 3. Full model IDs ("claude-opus-4-5-20251101") — exact match only
  */
 export function isModelAllowed(model: string): boolean {
+  // Registered custom models are always allowed
+  if (isCustomModel(model)) {
+    return true
+  }
+
   const settings = getSettings_DEPRECATED() || {}
+
   const { availableModels } = settings
   if (!availableModels) {
     return true // No restrictions

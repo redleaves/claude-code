@@ -87,12 +87,14 @@ function createStderrLogger(): ClientOptions['logger'] {
 
 export async function getAnthropicClient({
   apiKey,
+  baseUrl,
   maxRetries,
   model,
   fetchOverride,
   source,
 }: {
   apiKey?: string
+  baseUrl?: string
   maxRetries: number
   model?: string
   fetchOverride?: ClientOptions['fetch']
@@ -132,7 +134,7 @@ export async function getAnthropicClient({
   await checkAndRefreshOAuthTokenIfNeeded()
   logForDebugging('[API:auth] OAuth token check complete')
 
-  if (!isClaudeAISubscriber()) {
+  if (!isClaudeAISubscriber() && !apiKey) {
     await configureApiKeyHeaders(defaultHeaders, getIsNonInteractiveSession())
   }
 
@@ -298,16 +300,24 @@ export async function getAnthropicClient({
   }
 
   // Determine authentication method based on available tokens
+  // When apiKey is explicitly provided (custom provider), set authToken to null
+  // to prevent the SDK from reading ANTHROPIC_AUTH_TOKEN env var and sending
+  // it as a Bearer token to non-Anthropic endpoints (causes 401 on GLM etc).
+  const hasExplicitApiKey = !!apiKey
   const clientConfig: ConstructorParameters<typeof Anthropic>[0] = {
     apiKey: isClaudeAISubscriber() ? null : apiKey || getAnthropicApiKey(),
     authToken: isClaudeAISubscriber()
       ? getClaudeAIOAuthTokens()?.accessToken
-      : undefined,
-    // Set baseURL from OAuth config when using staging OAuth
-    ...(process.env.USER_TYPE === 'ant' &&
-    isEnvTruthy(process.env.USE_STAGING_OAUTH)
-      ? { baseURL: getOauthConfig().BASE_API_URL }
-      : {}),
+      : hasExplicitApiKey
+        ? null
+        : undefined,
+    // Set baseURL: per-model override > OAuth staging config
+    ...(baseUrl
+      ? { baseURL: baseUrl }
+      : process.env.USER_TYPE === 'ant' &&
+          isEnvTruthy(process.env.USE_STAGING_OAUTH)
+        ? { baseURL: getOauthConfig().BASE_API_URL }
+        : {}),
     ...ARGS,
     ...(isDebugToStdErr() && { logger: createStderrLogger() }),
   }

@@ -145,6 +145,18 @@ export const ConfigTool = buildTool({
 
     // 3. SET operation
 
+    // Check if setting is read-only
+    if (config.readOnly) {
+      return {
+        data: {
+          success: false,
+          operation: 'set',
+          setting,
+          error: `${setting} is read-only. Edit settings.json directly to modify.`,
+        },
+      }
+    }
+
     // Handle "default" — unset the config key so it falls back to the
     // platform-aware default (determined by the bridge feature gate).
     if (

@@ -16,6 +16,7 @@ import { getAPIMetadata } from '../services/api/claude.js'
 import { getAnthropicClient } from '../services/api/client.js'
 import { getModelBetas, modelSupportsStructuredOutputs } from './betas.js'
 import { computeFingerprint } from './fingerprint.js'
+import { findCustomModel } from './model/customProviders.js'
 import { normalizeModelStringForAPI } from './model/model.js'
 
 type MessageParam = Anthropic.MessageParam
@@ -121,7 +122,11 @@ export async function sideQuery(opts: SideQueryOptions): Promise<BetaMessage> {
     stop_sequences,
   } = opts
 
+  // Look up custom provider credentials for custom models
+  const customModel = findCustomModel(model)
   const client = await getAnthropicClient({
+    apiKey: customModel?.apiKey,
+    baseUrl: customModel?.baseUrl,
     maxRetries,
     model,
     source: 'side_query',

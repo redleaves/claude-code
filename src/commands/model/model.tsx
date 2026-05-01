@@ -15,6 +15,7 @@ import { checkOpus1mAccess, checkSonnet1mAccess } from '../../utils/model/check1
 import { getDefaultMainLoopModelSetting, isOpus1mMergeEnabled, renderDefaultModelSetting } from '../../utils/model/model.js';
 import { isModelAllowed } from '../../utils/model/modelAllowlist.js';
 import { validateModel } from '../../utils/model/validateModel.js';
+import { isCustomModel } from '../../utils/model/customProviders.js';
 function ModelPickerWrapper(t0) {
   const $ = _c(17);
   const {
@@ -170,6 +171,12 @@ function SetModelAndClose({
 
       // Skip validation for known aliases - they're predefined and should work
       if (isKnownAlias(model)) {
+        setModel(model);
+        return;
+      }
+
+      // Skip validation for registered custom models
+      if (isCustomModel(model)) {
         setModel(model);
         return;
       }

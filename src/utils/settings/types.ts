@@ -376,6 +376,39 @@ export const SettingsSchema = lazySchema(() =>
         .string()
         .optional()
         .describe('Override the default model used by Claude Code'),
+      customProviders: z
+        .array(
+          z.object({
+            name: z.string().min(1).describe('Provider display name'),
+            apiKey: z.string().min(1).describe('API key for this provider'),
+            baseUrl: z.string().url().describe('API base URL for this provider'),
+            models: z
+              .array(
+                z.object({
+                  id: z
+                    .string()
+                    .min(1)
+                    .describe('Full model ID sent to the API'),
+                  name: z
+                    .string()
+                    .optional()
+                    .describe('Display label in /model picker'),
+                  description: z
+                    .string()
+                    .optional()
+                    .describe('Description in /model picker'),
+                }),
+              )
+              .min(1)
+              .describe('Models available from this provider'),
+          }),
+        )
+        .optional()
+        .describe(
+          'List of custom API providers with their models. ' +
+            'Each provider defines apiKey, baseUrl, and a list of models. ' +
+            'Models appear in the /model picker and use the provider API config.',
+        ),
       // Enterprise allowlist of models
       availableModels: z
         .array(z.string())

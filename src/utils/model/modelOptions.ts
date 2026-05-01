@@ -32,6 +32,7 @@ import {
 } from './model.js'
 import { has1mContext } from '../context.js'
 import { getGlobalConfig } from '../config.js'
+import { getCustomModels } from './customProviders.js'
 
 // @[MODEL LAUNCH]: Update all the available and default model option strings below.
 
@@ -474,6 +475,21 @@ export function getModelOptions(fastMode = false): ModelOption[] {
         process.env.ANTHROPIC_CUSTOM_MODEL_OPTION_DESCRIPTION ??
         `Custom model (${envCustomModel})`,
     })
+  }
+
+  // Add custom models from settings.customProviders
+  const customModels = getCustomModels()
+  for (const custom of customModels) {
+    if (!options.some(existing => existing.value === custom.id)) {
+      const providerHint = ` @ ${custom.providerName}`
+      options.push({
+        value: custom.id,
+        label: custom.name ?? custom.id,
+        description:
+          custom.description ??
+          `Custom model${providerHint} (${custom.id})`,
+      })
+    }
   }
 
   // Append additional model options fetched during bootstrap
