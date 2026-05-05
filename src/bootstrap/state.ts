@@ -266,6 +266,17 @@ function getInitialState(): State {
     typeof process.cwd === 'function' &&
     typeof realpathSync === 'function'
   ) {
+    // Support CLAUDE_MCM_ORIGINAL_CWD environment variable for claude-mcm wrapper
+    // This allows claude-mcm to preserve the user's original working directory
+    const mcmOriginalCwd = process.env.CLAUDE_MCM_ORIGINAL_CWD
+    if (mcmOriginalCwd) {
+      // Change the process working directory so all code sees the correct cwd
+      try {
+        process.chdir(mcmOriginalCwd)
+      } catch {
+        // Silently ignore if chdir fails (e.g., directory doesn't exist)
+      }
+    }
     const rawCwd = cwd()
     try {
       resolvedCwd = realpathSync(rawCwd).normalize('NFC')

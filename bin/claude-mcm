@@ -1,0 +1,23 @@
+#!/bin/bash
+# claude-mcm - 多自定义模型版本的 Claude Code
+#
+# 可在任何目录下运行，工作目录自动为用户当前目录。
+# 与全局 claude 命令完全隔离，互不影响。
+#
+# 工作原理：
+# 1. 保存用户当前目录到环境变量
+# 2. cd 到 claude-code 项目目录（需要 bun 找依赖）
+# 3. 运行 dev.ts（它会注入 MACRO defines）
+# 4. 修改后的 bootstrap/state.ts 会读取环境变量作为工作目录
+
+# 保存原始工作目录
+ORIGINAL_CWD="$(pwd)"
+
+# 切换到 claude-code 项目目录
+cd "/Users/weixiaofeng/Desktop/claude-code/0402-1517/claude-code" || exit 1
+
+# 设置环境变量传递原始目录
+export CLAUDE_MCM_ORIGINAL_CWD="$ORIGINAL_CWD"
+
+# 运行 dev 脚本
+exec bun run dev "$@"
