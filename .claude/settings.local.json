@@ -55,7 +55,26 @@
       "Bash(/Users/weixiaofeng/Desktop/claude-code/0402-1517/claude-code/bin/claude-mcm -p \"读取 CLAUDE.md 的前10行内容，并展示当前 git 分支和最近3条 commit\")",
       "Bash(claude --version)",
       "Bash(/Users/weixiaofeng/Desktop/claude-code/0402-1517/claude-code/bin/claude-mcm -p \"执行 pwd 展示当前目录，然后读取 CLAUDE.md 第一行看看是什么项目\")",
-      "Bash(/Users/weixiaofeng/Desktop/claude-code/0402-1517/claude-code/bin/claude-mcm -p \"执行 pwd 展示当前目录\")"
+      "Bash(/Users/weixiaofeng/Desktop/claude-code/0402-1517/claude-code/bin/claude-mcm -p \"执行 pwd 展示当前目录\")",
+      "Bash(ls -lt /Users/weixiaofeng/.claude/projects/-Users-weixiaofeng-Desktop-zxwl-coding-medlinkai/*.jsonl)",
+      "Bash(for f:*)",
+      "Read(//Users/weixiaofeng/Desktop/claude-code/0402-1517/claude-code/**)",
+      "Bash(done)",
+      "Bash(grep -rn \"not_found_error\\\\|not found\\\\|model.*error\\\\|模型.*不支持\\\\|不支持.*模型\" /Users/weixiaofeng/.claude/projects/-Users-weixiaofeng-Desktop-zxwl-coding-medlinkai/ --include=*.jsonl)",
+      "Bash(grep -rn \"model.*not.*available\\\\|not.*available.*model\\\\|not.*in.*list\\\\|not in the list\" /Users/weixiaofeng/Desktop/claude-code/0402-1517/claude-code/src/ --include=*.ts --include=*.tsx)",
+      "Bash(grep -rn \"不支持\\\\|not.*supported.*model\\\\|model.*not.*supported\\\\|unsupported.*model\" /Users/weixiaofeng/Desktop/claude-code/0402-1517/claude-code/src/ --include=*.ts --include=*.tsx)",
+      "Bash(grep -rn 不支持 /Users/weixiaofeng/Desktop/claude-code/0402-1517/claude-code/src/ --include=*.ts --include=*.tsx)",
+      "Bash(grep -rn \"model.*not.*available\\\\|not.*available\\\\|Model.*not.*in.*list\\\\|not in the list of available\" /Users/weixiaofeng/Desktop/claude-code/0402-1517/claude-code/src/ --include=*.ts --include=*.tsx)",
+      "Bash(grep \"\"subtype\"\":\"\"api_error\"\" /Users/weixiaofeng/.claude/projects/-Users-weixiaofeng-Desktop-zxwl-coding-medlinkai/b1622eed-211a-4bfb-a0f9-641bbbd38ed1/subagents/*.jsonl)",
+      "Bash(grep:*)",
+      "Bash(find /Users/weixiaofeng -name settings.json -path *claude*)",
+      "Bash(python3:*)",
+      "Bash(curl:*)",
+      "Bash(find /Users/weixiaofeng/.claude -name debug* -o -name *.log)",
+      "Bash(find /Users/weixiaofeng/.claude -name *.log -o -name debug* -o -name session*)",
+      "Bash(find /Users/weixiaofeng/.claude/projects -name *.log)",
+      "Bash(find /tmp -name *claude* -name *.log)",
+      "Bash(find /Users/weixiaofeng/.claude -maxdepth 2 -name *.log)"
     ]
   }
 }

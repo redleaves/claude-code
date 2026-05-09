@@ -15,8 +15,9 @@ import type { AnalyticsMetadata_I_VERIFIED_THIS_IS_NOT_CODE_OR_FILEPATHS } from 
 import { getAPIMetadata } from '../services/api/claude.js'
 import { getAnthropicClient } from '../services/api/client.js'
 import { getModelBetas, modelSupportsStructuredOutputs } from './betas.js'
+import { logForDebugging } from './debug.js'
 import { computeFingerprint } from './fingerprint.js'
-import { findCustomModel } from './model/customProviders.js'
+import { findCustomModel, isCustomModel } from './model/customProviders.js'
 import { normalizeModelStringForAPI } from './model/model.js'
 
 type MessageParam = Anthropic.MessageParam
@@ -132,6 +133,11 @@ export async function sideQuery(opts: SideQueryOptions): Promise<BetaMessage> {
     source: 'side_query',
   })
   const betas = [...getModelBetas(model)]
+  if (isCustomModel(model)) {
+    logForDebugging(
+      `[sideQuery] Custom model "${model}" — betas=[${betas.join(', ')}] (should be empty)`,
+    )
+  }
   // Add structured-outputs beta if using output_format and provider supports it
   if (
     output_format &&

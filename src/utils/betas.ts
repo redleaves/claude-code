@@ -22,9 +22,11 @@ import {
   WEB_SEARCH_BETA_HEADER,
 } from '../constants/betas.js'
 import { OAUTH_BETA_HEADER } from '../constants/oauth.js'
+import { logForDebugging } from './debug.js'
 import { isClaudeAISubscriber } from './auth.js'
 import { has1mContext } from './context.js'
 import { isEnvDefinedFalsy, isEnvTruthy } from './envUtils.js'
+import { isCustomModel } from './model/customProviders.js'
 import { getCanonicalName } from './model/model.js'
 import { get3PModelCapabilityOverride } from './model/modelSupportOverrides.js'
 import { getAPIProvider } from './model/providers.js'
@@ -232,6 +234,14 @@ export function shouldUseGlobalCacheScope(): boolean {
 }
 
 export const getAllModelBetas = memoize((model: string): string[] => {
+  // Custom model providers (GLM, DeepSeek, etc.) don't support Anthropic-specific betas.
+  // Sending them causes 400 errors like "Not supported model GLM-5.1".
+  if (isCustomModel(model)) {
+    logForDebugging(
+      `[betas] Custom model "${model}" — skipping all Anthropic-specific beta headers`,
+    )
+    return []
+  }
   const betaHeaders = []
   const isHaiku = getCanonicalName(model).includes('haiku')
   const provider = getAPIProvider()
@@ -399,6 +409,12 @@ export function getMergedBetas(
   options?: { isAgenticQuery?: boolean },
 ): string[] {
   const baseBetas = [...getModelBetas(model)]
+
+  if (isCustomModel(model)) {
+    logForDebugging(
+      `[betas] getMergedBetas: Custom model "${model}" — baseBetas=[${baseBetas.join(', ')}] (should be empty)`,
+    )
+  }
 
   // Agentic queries always need claude-code and cli-internal beta headers.
   // For non-Haiku models these are already in baseBetas; for Haiku they're
