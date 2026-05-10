@@ -73,7 +73,7 @@ import { isEnvTruthy } from '../../utils/envUtils.js'
 import { errorMessage } from '../../utils/errors.js'
 import { computeFingerprintFromMessages } from '../../utils/fingerprint.js'
 import { captureAPIRequest, logError } from '../../utils/log.js'
-import { findCustomModel } from '../../utils/model/customProviders.js'
+import { findCustomModel, type CustomModelEntry } from '../../utils/model/customProviders.js'
 import {
   createAssistantAPIErrorMessage,
   createUserMessage,
@@ -822,6 +822,8 @@ export async function* executeNonStreamingRequest(
     model: string
     fetchOverride?: Options['fetchOverride']
     source: string
+    apiKey?: string
+    baseUrl?: string
   },
   retryOptions: {
     model: string
@@ -845,6 +847,8 @@ export async function* executeNonStreamingRequest(
   const generator = withRetry(
     () =>
       getAnthropicClient({
+        apiKey: clientOptions.apiKey,
+        baseUrl: clientOptions.baseUrl,
         maxRetries: 0,
         model: clientOptions.model,
         fetchOverride: clientOptions.fetchOverride,
@@ -1774,11 +1778,12 @@ async function* queryModel(
   let research: unknown = undefined
   let isFastModeRequest = isFastMode // Keep separate state as it may change if falling back
   let isAdvisorInProgress = false
+  let customModel: CustomModelEntry | undefined
 
   try {
     queryCheckpoint('query_client_creation_start')
     // Resolve per-model API config from customProviders settings
-    const customModel = findCustomModel(options.model)
+    customModel = findCustomModel(options.model)
     const generator = withRetry(
       () =>
         getAnthropicClient({
@@ -2555,7 +2560,7 @@ async function* queryModel(
           : 'other') as AnalyticsMetadata_I_VERIFIED_THIS_IS_NOT_CODE_OR_FILEPATHS,
       })
       const result = yield* executeNonStreamingRequest(
-        { model: options.model, source: options.querySource },
+        { model: options.model, source: options.querySource, apiKey: customModel?.apiKey, baseUrl: customModel?.baseUrl },
         {
           model: options.model,
           fallbackModel: options.fallbackModel,
@@ -2654,7 +2659,7 @@ async function* queryModel(
       try {
         // Fall back to non-streaming mode
         const result = yield* executeNonStreamingRequest(
-          { model: options.model, source: options.querySource },
+          { model: options.model, source: options.querySource, apiKey: customModel?.apiKey, baseUrl: customModel?.baseUrl },
           {
             model: options.model,
             fallbackModel: options.fallbackModel,

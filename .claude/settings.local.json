@@ -74,7 +74,10 @@
       "Bash(find /Users/weixiaofeng/.claude -name *.log -o -name debug* -o -name session*)",
       "Bash(find /Users/weixiaofeng/.claude/projects -name *.log)",
       "Bash(find /tmp -name *claude* -name *.log)",
-      "Bash(find /Users/weixiaofeng/.claude -maxdepth 2 -name *.log)"
+      "Bash(find /Users/weixiaofeng/.claude -maxdepth 2 -name *.log)",
+      "Bash(node:*)",
+      "Bash(find /Users/weixiaofeng/Desktop/claude-code/0402-1517/claude-code -maxdepth 3 -type d -name *hermes* -o -name *hermes*)",
+      "Bash(find /Users/weixiaofeng -maxdepth 2 -type d -name *hermes*)"
     ]
   }
 }

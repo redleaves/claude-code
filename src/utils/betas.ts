@@ -408,13 +408,16 @@ export function getMergedBetas(
   model: string,
   options?: { isAgenticQuery?: boolean },
 ): string[] {
-  const baseBetas = [...getModelBetas(model)]
-
+  // Custom model providers (GLM, DeepSeek, etc.) don't support Anthropic-specific betas.
+  // This also blocks agentic betas that getMergedBetas would otherwise force-push.
   if (isCustomModel(model)) {
     logForDebugging(
-      `[betas] getMergedBetas: Custom model "${model}" — baseBetas=[${baseBetas.join(', ')}] (should be empty)`,
+      `[betas] getMergedBetas: Custom model "${model}" — skipping all Anthropic-specific beta headers`,
     )
+    return []
   }
+
+  const baseBetas = [...getModelBetas(model)]
 
   // Agentic queries always need claude-code and cli-internal beta headers.
   // For non-Haiku models these are already in baseBetas; for Haiku they're

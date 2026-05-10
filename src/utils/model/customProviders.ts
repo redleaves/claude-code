@@ -1,3 +1,4 @@
+import { clearBetasCaches } from '../betas.js'
 import { logForDebugging } from '../debug.js'
 import { getSettings_DEPRECATED } from '../settings/settings.js'
 
@@ -30,6 +31,7 @@ function ensureCache(): { models: CustomModelEntry[]; modelMap: Map<string, Cust
   cachedProvidersRef = providers ?? null
   cachedModels = []
   cachedModelMap = new Map()
+  clearBetasCaches()
 
   if (!providers) {
     return { models: cachedModels, modelMap: cachedModelMap }
