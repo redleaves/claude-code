@@ -18,7 +18,19 @@ import {
   type SessionExternalMetadata,
 } from '../utils/sessionState.js'
 import { updateSettingsForSource } from '../utils/settings/settings.js'
+import type { Message } from '../types/message.js'
+import { stripSignatureBlocks } from '../utils/messages.js'
 import type { AppState } from './AppStateStore.js'
+
+// Callback registry: REPL registers setMessages so onChangeAppState can
+// strip thinking-block signatures when the model (and thus API key) changes.
+let _setMessages: ((updater: (prev: Message[]) => Message[]) => void) | null = null
+
+export function registerSetMessagesForModelChange(
+  setMessages: (updater: (prev: Message[]) => Message[]) => void,
+): void {
+  _setMessages = setMessages
+}
 
 // Inverse of the push below — restore on worker restart.
 export function externalMetadataToAppState(
@@ -109,6 +121,11 @@ export function onChangeAppState({
     // Save to settings
     updateSettingsForSource('userSettings', { model: newState.mainLoopModel })
     setMainLoopModelOverride(newState.mainLoopModel)
+
+    // Thinking block signatures are bound to the API key that generated them.
+    // When switching models (especially across custom providers with different
+    // API keys), stale signatures cause a 400 "Invalid signature in thinking block".
+    _setMessages?.(stripSignatureBlocks)
   }
 
   // expandedView → persist as showExpandedTodos + showSpinnerTree for backwards compat
