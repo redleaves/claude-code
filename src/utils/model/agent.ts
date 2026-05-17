@@ -1,6 +1,6 @@
 import type { PermissionMode } from '../permissions/PermissionMode.js'
 import { capitalize } from '../stringUtils.js'
-import { MODEL_ALIASES, type ModelAlias } from './aliases.js'
+import { MODEL_ALIASES } from './aliases.js'
 import { applyBedrockRegionPrefix, getBedrockRegionPrefix } from './bedrock.js'
 import {
   getCanonicalName,
@@ -9,11 +9,22 @@ import {
 } from './model.js'
 import { getAPIProvider } from './providers.js'
 
-export const AGENT_MODEL_OPTIONS = [...MODEL_ALIASES, 'inherit'] as const
+// Custom model IDs registered in settings.json customProviders
+const CUSTOM_AGENT_MODELS = [
+  'deepseek-v4-pro',
+  'MiniMax-M2.7',
+  'mimo-v2.5-pro',
+  'GLM-5.1',
+  'kimi-k2.6',
+  'claude-sonnet-4-6',
+  'claude-opus-4-7',
+] as const
+
+export const AGENT_MODEL_OPTIONS = [...MODEL_ALIASES, 'inherit', ...CUSTOM_AGENT_MODELS] as const
 export type AgentModelAlias = (typeof AGENT_MODEL_OPTIONS)[number]
 
 export type AgentModelOption = {
-  value: AgentModelAlias
+  value: string
   label: string
   description: string
 }
@@ -37,7 +48,7 @@ export function getDefaultSubagentModel(): string {
 export function getAgentModel(
   agentModel: string | undefined,
   parentModel: string,
-  toolSpecifiedModel?: ModelAlias,
+  toolSpecifiedModel?: string,
   permissionMode?: PermissionMode,
 ): string {
   if (process.env.CLAUDE_CODE_SUBAGENT_MODEL) {
@@ -152,6 +163,41 @@ export function getAgentModelOptions(): AgentModelOption[] {
       value: 'inherit',
       label: 'Inherit from parent',
       description: 'Use the same model as the main conversation',
+    },
+    {
+      value: 'deepseek-v4-pro',
+      label: 'DeepSeek V4 Pro',
+      description: 'DeepSeek custom model @ DeepSeek',
+    },
+    {
+      value: 'MiniMax-M2.7',
+      label: 'MiniMax M2.7',
+      description: 'MiniMax custom model @ MiniMax',
+    },
+    {
+      value: 'mimo-v2.5-pro',
+      label: 'MiMo V2.5 Pro',
+      description: 'MiMo custom model @ Xiaomi',
+    },
+    {
+      value: 'GLM-5.1',
+      label: 'GLM 5.1',
+      description: 'GLM custom model @ GLM',
+    },
+    {
+      value: 'kimi-k2.6',
+      label: 'Kimi K2.6',
+      description: 'Kimi custom model @ Kimi',
+    },
+    {
+      value: 'claude-sonnet-4-6',
+      label: 'Claude Sonnet 4.6',
+      description: 'Claude Sonnet via GitHub Copilot',
+    },
+    {
+      value: 'claude-opus-4-7',
+      label: 'Claude Opus 4.7',
+      description: 'Claude Opus via GitHub Copilot',
     },
   ]
 }
