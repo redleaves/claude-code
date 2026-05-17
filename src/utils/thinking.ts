@@ -5,6 +5,7 @@ import { getFeatureValue_CACHED_MAY_BE_STALE } from '../services/analytics/growt
 import { getCanonicalName } from './model/model.js'
 import { get3PModelCapabilityOverride } from './model/modelSupportOverrides.js'
 import { getAPIProvider } from './model/providers.js'
+import { isCustomModel } from './model/customProviders.js'
 import { getSettingsWithErrors } from './settings/settings.js'
 
 export type ThinkingConfig =
@@ -92,6 +93,12 @@ export function modelSupportsThinking(model: string): boolean {
   if (supported3P !== undefined) {
     return supported3P
   }
+  // Custom (non-Anthropic) models (GLM, DeepSeek, etc.) don't support Anthropic thinking.
+  // Custom Claude models (e.g. Copilot's claude-opus-4-7) do support thinking.
+  if (isCustomModel(model)) {
+    const lower = model.toLowerCase()
+    return lower.startsWith('claude-')
+  }
   if (process.env.USER_TYPE === 'ant') {
     if (resolveAntModel(model.toLowerCase())) {
       return true
@@ -114,6 +121,13 @@ export function modelSupportsAdaptiveThinking(model: string): boolean {
   const supported3P = get3PModelCapabilityOverride(model, 'adaptive_thinking')
   if (supported3P !== undefined) {
     return supported3P
+  }
+  // Custom Claude models (e.g. Copilot's claude-opus-4-7) always use adaptive thinking.
+  // The canonical name resolution may not recognize new version numbers, causing them
+  // to fall into legacy checks. Bypass by checking the raw model ID directly.
+  if (isCustomModel(model)) {
+    const lower = model.toLowerCase()
+    return lower.includes('claude')
   }
   const canonical = getCanonicalName(model)
   // Supported by a subset of Claude 4 models

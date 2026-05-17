@@ -300,16 +300,18 @@ export async function getAnthropicClient({
   }
 
   // Determine authentication method based on available tokens
-  // When apiKey is explicitly provided (custom provider), set authToken to null
-  // to prevent the SDK from reading ANTHROPIC_AUTH_TOKEN env var and sending
-  // it as a Bearer token to non-Anthropic endpoints (causes 401 on GLM etc).
+  // When apiKey is explicitly provided (custom provider), pass it as authToken too
+  // so the SDK sends both X-Api-Key AND Authorization: Bearer headers.
+  // This prevents the SDK from reading ANTHROPIC_AUTH_TOKEN env var (which would
+  // leak the wrong token to custom providers), while ensuring Bearer-only APIs
+  // like GitHub Copilot receive the correct Authorization header.
   const hasExplicitApiKey = !!apiKey
   const clientConfig: ConstructorParameters<typeof Anthropic>[0] = {
     apiKey: isClaudeAISubscriber() ? null : apiKey || getAnthropicApiKey(),
     authToken: isClaudeAISubscriber()
       ? getClaudeAIOAuthTokens()?.accessToken
       : hasExplicitApiKey
-        ? null
+        ? apiKey
         : undefined,
     // Set baseURL: per-model override > OAuth staging config
     ...(baseUrl
