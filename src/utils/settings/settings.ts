@@ -268,7 +268,8 @@ function getUserSettingsFilePath(): string {
   ) {
     return 'cowork_settings.json'
   }
-  return 'settings.json'
+  // Use settings-dev.json for development builds to isolate from official CLI
+  return 'settings-dev.json'
 }
 
 export function getSettingsFilePathForSource(
